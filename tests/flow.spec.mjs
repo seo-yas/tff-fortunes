@@ -102,6 +102,25 @@ test('a row leaves the phone only when the Sheet says ok: a failed write is kept
   await expect.poll(() => page.evaluate(() => window.__fff.queue().length)).toBe(0);
 });
 
+test('a send that never answers: the next draw still works, both rows are kept, and both are sent later', async ({ page }) => {
+  await page.addInitScript((u) => { globalThis.__FFF_ENDPOINT = u; globalThis.__FFF_SEND_TIMEOUT = 6000; }, ENDPOINT);
+  const posts = [];
+  let stalled = true;
+  await page.route(ENDPOINT, async (route) => {
+    if (stalled) return; // no reply at all
+    posts.push(JSON.parse(route.request().postData()));
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
+  });
+  await page.goto('/');
+  await fillAndRead(page);
+  await page.locator('#again').click();
+  await expect.poll(() => page.evaluate(() => window.__fff.queue().length), { timeout: 4000 }).toBe(2);
+  await expect(page.locator('#again')).toBeEnabled({ timeout: 10_000 });
+  stalled = false;
+  await expect.poll(() => page.evaluate(() => window.__fff.queue().length), { timeout: 20_000 }).toBe(0);
+  expect(new Set(posts.map((p) => p.fortune_seed)).size).toBe(2);
+});
+
 test('a double tap makes one reading and one row, stored before the shuffle', async ({ page }) => {
   const posts = await mockSheet(page);
   const rows = () => page.evaluate(() => window.__fff.queue().length).then((q) => q + posts.length); // queued or sent
