@@ -102,6 +102,37 @@ test('a row leaves the phone only when the Sheet says ok: a failed write is kept
   await expect.poll(() => page.evaluate(() => window.__fff.queue().length)).toBe(0);
 });
 
+test('a send that never answers: the next draw still works, both rows are kept, and both are sent later', async ({ page }) => {
+  await page.addInitScript((u) => { globalThis.__FFF_ENDPOINT = u; globalThis.__FFF_SEND_TIMEOUT = 6000; }, ENDPOINT);
+  const posts = [];
+  let stalled = true;
+  await page.route(ENDPOINT, async (route) => {
+    if (stalled) return; // no reply at all
+    posts.push(JSON.parse(route.request().postData()));
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
+  });
+  await page.goto('/');
+  await fillAndRead(page);
+  await page.locator('#again').click();
+  await expect.poll(() => page.evaluate(() => window.__fff.queue().length), { timeout: 4000 }).toBe(2);
+  await expect(page.locator('#again')).toBeEnabled({ timeout: 10_000 });
+  stalled = false;
+  await expect.poll(() => page.evaluate(() => window.__fff.queue().length), { timeout: 20_000 }).toBe(0);
+  expect(new Set(posts.map((p) => p.fortune_seed)).size).toBe(2);
+});
+
+test('site data blocked: storage and locks both refuse, the guest still gets a card and the row is sent', async ({ page }) => {
+  await page.addInitScript(() => {
+    const refuse = () => { throw new DOMException('denied', 'SecurityError'); };
+    Object.defineProperty(window, 'localStorage', { get: refuse });
+    Object.defineProperty(navigator, 'locks', { value: { request: async () => refuse() } });
+  });
+  const posts = await mockSheet(page);
+  await page.goto('/');
+  await fillAndRead(page);
+  await expect.poll(() => posts.length).toBe(1);
+});
+
 test('a double tap makes one reading and one row, stored before the shuffle', async ({ page }) => {
   const posts = await mockSheet(page);
   const rows = () => page.evaluate(() => window.__fff.queue().length).then((q) => q + posts.length); // queued or sent
@@ -143,7 +174,7 @@ test('offline: draw works with no signal, row queues, sends when back online', a
   await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => posts.length).toBe(1);
-  expect(await page.evaluate(() => window.__fff.queue().length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.__fff.queue().length)).toBe(0); // dequeued just after the reply
 });
 
 test('save image: a 1080x1920 PNG download when there is no share sheet', async ({ page }) => {

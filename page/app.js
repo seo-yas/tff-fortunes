@@ -378,7 +378,19 @@ function row(v, fortune, source) {
 // Queue in localStorage (memory if storage is refused), under a cross-tab lock where the browser has Web Locks.
 const mem = [];
 const keyOf = (r) => `${r.email}|${r.fortune_seed}|${r.submitted_at}`;
-const withLock = (fn) => (navigator.locks?.request ? navigator.locks.request('fff-queue', fn) : fn());
+const lockAs = (name) => async (fn) => {
+  if (!navigator.locks?.request) return fn();
+  let ran = false;
+  try {
+    return await navigator.locks.request(name, () => { ran = true; return fn(); });
+  } catch (e) {
+    if (ran) throw e; // fn's own error
+    return fn(); // Chrome refuses locks too when site data is blocked: draw and send without one
+  }
+};
+const withLock = lockAs('fff-queue'); // held only to read and write the queue, never across a request
+const withSendLock = lockAs('fff-send'); // one tab sends at a time; a stalled send must not stop the next guest's row being saved
+const SEND_TIMEOUT = 30_000; // the Sheet may wait 20 s for its own lock; a resend is safe, it writes a row once
 
 function submit(v, fortune, source) {
   const r = row(v, fortune, source);
@@ -406,17 +418,21 @@ async function flush() {
   flushing = true;
   clearTimeout(retryTimer); retryTimer = null;
   try {
-    await withLock(async () => {
+    await withSendLock(async () => {
       while (true) {
         const stored = store.get(QUEUE_KEY, []);
         const next = stored[0] || mem[0];
         if (!next) break;
-        const res = await fetch(url, { method: 'POST', body: JSON.stringify(next) });
-        const data = await res.json();
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), globalThis.__FFF_SEND_TIMEOUT || SEND_TIMEOUT);
+        let data;
+        try {
+          const res = await fetch(url, { method: 'POST', body: JSON.stringify(next), signal: stop.signal });
+          data = await res.json();
+        } finally { clearTimeout(timer); }
         if (!data.ok && data.retry !== false) throw new Error(data.error || 'not ok'); // retry:false = a row the Sheet will never take
         if (stored[0]) {
           // cannot delete it: stop rather than resend the same row in a loop
-          if (!store.set(QUEUE_KEY, store.get(QUEUE_KEY, []).filter((r) => keyOf(r) !== keyOf(next)))) break;
+          if (!await withLock(() => store.set(QUEUE_KEY, store.get(QUEUE_KEY, []).filter((r) => keyOf(r) !== keyOf(next))))) break;
         } else mem.shift();
       }
     });
