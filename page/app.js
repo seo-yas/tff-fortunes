@@ -378,7 +378,16 @@ function row(v, fortune, source) {
 // Queue in localStorage (memory if storage is refused), under a cross-tab lock where the browser has Web Locks.
 const mem = [];
 const keyOf = (r) => `${r.email}|${r.fortune_seed}|${r.submitted_at}`;
-const lockAs = (name) => (fn) => (navigator.locks?.request ? navigator.locks.request(name, fn) : fn());
+const lockAs = (name) => async (fn) => {
+  if (!navigator.locks?.request) return fn();
+  let ran = false;
+  try {
+    return await navigator.locks.request(name, () => { ran = true; return fn(); });
+  } catch (e) {
+    if (ran) throw e; // fn's own error
+    return fn(); // Chrome refuses locks too when site data is blocked: draw and send without one
+  }
+};
 const withLock = lockAs('fff-queue'); // held only to read and write the queue, never across a request
 const withSendLock = lockAs('fff-send'); // one tab sends at a time; a stalled send must not stop the next guest's row being saved
 const SEND_TIMEOUT = 30_000; // the Sheet may wait 20 s for its own lock; a resend is safe, it writes a row once
