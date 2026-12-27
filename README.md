@@ -11,3 +11,11 @@ The painted numeral and title box of every cat card is measured per card into `p
 ## Reading text and card picks
 
 The reading text is `engine/readings.json`: Jess's words, one `tagline` and `text` per cat card, plus her 12 pantry omens. Five cards she did not write (the-hierophant, death, the-tower, the-pet-parade, the-pass) carry `_cowork_draft: true` and ship as written until she replaces them. The card picks are pinned by `tests/fixtures/draws-r1.json`.
+
+## New Year edition (draft, not on the live site)
+
+`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores and sends nothing. `scripts/build.mjs` never includes it, so merging it changes nothing for guests. The words in `new-year/words.json` are drafts for Jess (`draft: true`).
+
+- `node scripts/build-new-year.mjs`, then `node scripts/serve.mjs 4418 _new-year`
+- Tests: `npx playwright test -c playwright.new-year.config.mjs`
+- `node scripts/letter-cards.mjs` re-letters the cards if the art or `boxes.json` changes.

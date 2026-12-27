@@ -1,0 +1,94 @@
+// The New Year edition: the draw, the words, and a whole pull on a phone in both looks.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { CAT_CARDS } from '../engine/fortune.mjs';
+
+const words = JSON.parse(readFileSync('new-year/words.json', 'utf8'));
+const ids = CAT_CARDS.map((c) => c.id).sort();
+
+test('every card has a year reading and exactly one season', () => {
+  expect(Object.keys(words.year).sort()).toEqual(ids);
+  expect(Object.values(words.seasons).flatMap(Object.keys).sort()).toEqual(ids);
+  expect(words.birthdays).toHaveLength(12);
+});
+
+test('the words keep the house rules: draft flag, no em dashes, no double hyphens', () => {
+  expect(words.draft).toBe(true);
+  expect(JSON.stringify(words)).not.toMatch(/\u2014|\u2013|--/);
+});
+
+test('a draw: same seed and card give the same year, the touch decides it, no card twice', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(async () => {
+    const { drawYear, FAN } = await import('./year.js');
+    const w = await (await fetch('words.json')).json();
+    const out = { repeats: 0, unstable: 0, seen: [], fans: 0 };
+    for (let seed = 0; seed < 2000; seed++) {
+      const fan = Array.from({ length: FAN }, (_, pick) => drawYear({ seed, pick, food: 'soup', month: 5 }, w));
+      if (new Set(fan.map((y) => y.card.id)).size === FAN) out.fans++;
+      const y = fan[seed % FAN];
+      const all = [y.card.id, ...y.seasons.map((s) => s.card.id)];
+      if (new Set(all).size !== 5) out.repeats++;
+      if (JSON.stringify(y) !== JSON.stringify(drawYear({ seed, pick: seed % FAN, food: 'soup', month: 5 }, w))) out.unstable++;
+      out.seen.push(y.card.id);
+    }
+    out.seen = [...new Set(out.seen)].sort();
+    return out;
+  });
+  expect(r).toEqual({ repeats: 0, unstable: 0, fans: 2000, seen: ids });
+});
+
+for (const look of ['midnight', 'morning']) {
+  test(`a whole pull in the ${look} look keeps nothing and asks nobody`, async ({ page }) => {
+    const errors = [], outside = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('request', (q) => { if (q.method() !== 'GET' || !/^(http:\/\/localhost:4418\/|data:|blob:)/.test(q.url())) outside.push(q.url()); });
+    await page.goto('/');
+    await page.locator(`[data-set-look=${look}]`).tap();
+    await page.getByRole('button', { name: 'Pull my year' }).tap();
+    await expect(page.locator('#deal')).toBeDisabled();
+    await page.getByRole('radio', { name: 'Eggs' }).check();
+    await page.getByRole('radio', { name: 'August' }).check();
+    await page.locator('#deal').tap();
+    await page.waitForTimeout(1200);
+    await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+    await expect(page.locator('#year-card')).toHaveClass(/open/);
+    const tagline = await page.locator('#r-tagline').textContent();
+    const card = Object.values(words.year).find((w) => w.tagline === tagline);
+    await expect(page.locator('#r-text')).toHaveText(card.text);
+    await expect(page.locator('#extras')).toBeHidden();
+    await page.locator('#seasons button').first().tap();
+    await expect(page.locator('#seasons .told')).toHaveCount(1);
+    await page.locator('#picture').tap();
+    await expect(page.locator('#seasons .told')).toHaveCount(4);
+    await expect(page.locator('#x-learn .dish')).toHaveText('A soft omelet');
+    await expect(page.locator('#x-birthday .line')).toHaveText(words.birthdays[7]);
+    await page.locator('#picture').tap();
+    await expect(page.locator('#keep')).toBeVisible();
+    expect(await page.locator('#keep-img').evaluate((i) => [i.naturalWidth, i.naturalHeight])).toEqual([1080, 1920]);
+    await page.locator('#close').tap();
+    await page.locator('#again').tap();
+    await expect(page.locator('#fan button')).toHaveCount(9);
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
+    expect(errors).toEqual([]);
+    expect(outside).toEqual([]);
+  });
+}
+
+test('nothing is wider than a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  expect(await fits()).toBe(true);
+  await page.locator('[data-go=ask]').tap();
+  await page.getByRole('radio', { name: 'Takeout' }).check();
+  await page.getByRole('radio', { name: 'December' }).check();
+  expect(await fits()).toBe(true);
+  await page.locator('#deal').tap();
+  await page.waitForTimeout(1200);
+  await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+  await page.locator('#picture').tap();
+  await expect(page.locator('#seasons .told')).toHaveCount(4);
+  expect(await fits()).toBe(true);
+});
