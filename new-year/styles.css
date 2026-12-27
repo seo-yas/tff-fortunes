@@ -25,7 +25,7 @@ p { margin: 0; text-wrap: pretty; }
 img { display: block; max-width: 100%; height: auto; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--big); outline-offset: 3px; }
-main { position: relative; flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 12px 20px 40px; }
+main { position: relative; overflow-x: clip; flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 12px 20px 40px; }
 .screen { animation: enter .5s ease-out both; }
 /* The picked card is already on screen, so it grows into place and never fades out in between. */
 #result { animation: none; }

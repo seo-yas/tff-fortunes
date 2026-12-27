@@ -92,3 +92,21 @@ test('nothing is wider than a small phone', async ({ page }) => {
   await expect(page.locator('#seasons .told')).toHaveCount(4);
   expect(await fits()).toBe(true);
 });
+
+for (const width of [360, 390, 430]) {
+  test(`the page cannot slide sideways at ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const slide = () => page.evaluate(() => { scrollTo(9999, 0); const x = Math.max(scrollX, document.body.scrollLeft, document.documentElement.scrollWidth - document.documentElement.clientWidth); scrollTo(0, 0); return x; });
+    expect(await slide()).toBe(0);
+    await page.locator('[data-go=ask]').tap();
+    await page.getByRole('radio', { name: 'Eggs' }).check();
+    await page.getByRole('radio', { name: 'August' }).check();
+    await page.locator('#deal').tap();
+    await page.waitForTimeout(1200);
+    expect(await slide()).toBe(0);
+    await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+    await expect(page.locator('#year-card')).toHaveClass(/open/);
+    expect(await slide()).toBe(0);
+  });
+}
