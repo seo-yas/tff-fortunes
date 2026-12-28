@@ -110,3 +110,36 @@ for (const width of [360, 390, 430]) {
     expect(await slide()).toBe(0);
   });
 }
+
+test('the look switch fits at double text size', async ({ page }) => {
+  await page.setViewportSize({ width: 195, height: 422 });
+  await page.goto('/');
+  for (const look of ['midnight', 'morning']) {
+    const box = await page.locator(`[data-set-look=${look}]`).evaluate((b) => { const r = b.getBoundingClientRect(); return { inside: r.left >= 0 && r.right <= innerWidth, whole: b.scrollWidth <= b.clientWidth, height: r.height }; });
+    expect(box.inside && box.whole && box.height >= 44).toBe(true);
+  }
+});
+
+test('every card still shows when the connection drops after the questions', async ({ page, context }) => {
+  await page.goto('/');
+  await page.locator('[data-go=ask]').tap();
+  await page.getByRole('radio', { name: 'Eggs' }).check();
+  await page.getByRole('radio', { name: 'August' }).check();
+  await page.waitForLoadState('networkidle');
+  await context.setOffline(true);
+  await page.locator('#deal').tap();
+  await page.waitForTimeout(1200);
+  await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+  await page.locator('#picture').tap();
+  await expect(page.locator('#seasons .told')).toHaveCount(4);
+  await expect.poll(() => page.locator('#result .flip img').evaluateAll((a) => a.filter((i) => !i.naturalWidth).length)).toBe(0);
+  await page.locator('#picture').tap();
+  await expect(page.locator('#keep')).toBeVisible();
+});
+
+test('the words page opens with its heading in view', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('footer a[href="#words"]').tap();
+  await page.waitForTimeout(300);
+  await expect(page.locator('#words h2')).toBeInViewport({ ratio: 1 });
+});

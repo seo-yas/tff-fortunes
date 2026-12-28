@@ -19,3 +19,4 @@ The reading text is `engine/readings.json`: Jess's words, one `tagline` and `tex
 - `node scripts/build-new-year.mjs`, then `node scripts/serve.mjs 4418 _new-year`
 - Tests: `npx playwright test -c playwright.new-year.config.mjs`
 - `node scripts/letter-cards.mjs` re-letters the cards if the art or `boxes.json` changes.
+- Before it goes to readers: take out the "A draft. Try both looks:" strip, the "Read all the words" link and the `#words` section. They speak to Jess, not to guests.

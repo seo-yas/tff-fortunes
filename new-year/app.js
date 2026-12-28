@@ -50,6 +50,14 @@ function readAnswers() {
   $('#deal').disabled = !(state.food && state.month);
 }
 
+/* ---------- the pictures ---------- */
+// Fetched while the guest answers, and held, so the cards still turn over if the connection drops.
+const held = [];
+function fetchCards() {
+  if (held.length || navigator.connection?.saveData) return;
+  held.push(...[...['back', ...Object.keys(words.year)].map(src), 'img/logo.png'].map((s) => Object.assign(new Image(), { src: s })));
+}
+
 /* ---------- the fan ---------- */
 function dealFan() {
   state.seed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -194,7 +202,7 @@ $('#sky').append(...Array.from({ length: 18 }, (_, i) => {
 }));
 
 document.querySelectorAll('[data-set-look]').forEach((b) => b.addEventListener('click', () => setLook(b.dataset.setLook)));
-$('[data-go=ask]').addEventListener('click', () => show('ask'));
+$('[data-go=ask]').addEventListener('click', () => { show('ask'); fetchCards(); });
 $('#ask-form').addEventListener('change', readAnswers);
 $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); readAnswers(); if (!$('#deal').disabled) dealFan(); });
 $('#again').addEventListener('click', dealFan);
@@ -222,6 +230,7 @@ function start(saved) {
   if (state.screen === 'draw') dealFan();
   else if (state.screen === 'result') { year = drawYear(state, words); showYear(); }
   else if (state.screen === 'ask') show('ask');
+  if (state.screen !== 'landing') fetchCards();
   route();
 }
 const hot = window.claude?.hot;
