@@ -14,9 +14,11 @@ The reading text is `engine/readings.json`: Jess's words, one `tagline` and `tex
 
 ## New Year edition (draft, not on the live site)
 
-`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores and sends nothing. `scripts/build.mjs` never includes it, so merging it changes nothing for guests. The words in `new-year/words.json` are drafts for Jess (`draft: true`).
+`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores and sends nothing. The live build leaves it out while `new-year/live.json` says `"live": false`, so merging it that way changes nothing for guests. The words in `new-year/words.json` are drafts for Jess (`draft: true`).
 
 - `node scripts/build-new-year.mjs`, then `node scripts/serve.mjs 4418 _new-year`
 - Tests: `npx playwright test -c playwright.new-year.config.mjs`
 - `node scripts/letter-cards.mjs` re-letters the cards if the art or `boxes.json` changes.
-- Before it goes to readers: take out the "A draft. Try both looks:" strip, the "Read all the words" link and the `#words` section. They speak to Jess, not to guests.
+- `node scripts/build-new-year.mjs <folder> <midnight|morning>` builds the readers' page: one look, without the preview strip and words page that speak to Jess (everything between `<!-- preview -->` marks).
+
+To put it at fortunes.thefreckledfork.com/2027/, once Yas and Jess have both said yes: make Jess's changes in `new-year/words.json` and set `"draft": false`, set `"live": true` and the picked `"look"` in `new-year/live.json`, then merge to `main`. The build stops if the look is missing or the words are still drafts. To take it down, set `"live": false` and merge.

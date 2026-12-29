@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <title>Your 2027 in food</title>
+  <!-- preview -->
   <meta name="claude:search" content="A New Year card pull from The Freckled Fork. Say what you ate most this year and when you were born, touch a face-down tarot card painted with two tabby cats, then turn over one card for each season of 2027. Comes in a midnight look and a morning look, and makes a picture to keep. Also known as: food tarot, New Year fortune, card reading game.">
+  <!-- /preview -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -11,6 +13,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-look="midnight">
+  <!-- preview -->
   <div class="preview">
     <span>A draft. Try both looks:</span>
     <div class="looks" role="group" aria-label="Look">
@@ -18,6 +21,7 @@
       <button type="button" data-set-look="morning" aria-pressed="false">Morning</button>
     </div>
   </div>
+  <!-- /preview -->
   <div class="sky" id="sky" aria-hidden="true"></div>
 
   <main>
@@ -75,6 +79,7 @@
       </div>
     </section>
 
+    <!-- preview -->
     <section class="screen" id="words" hidden>
       <h2>All the words</h2>
       <!-- For Jess only: take this line out before the page goes to readers. -->
@@ -82,12 +87,15 @@
       <div id="word-list"></div>
       <a class="btn quiet" href="#start">Back to the cards</a>
     </section>
+    <!-- /preview -->
   </main>
 
   <footer>
     <span class="logo" role="img" aria-label="The Freckled Fork"></span>
     <a href="https://thefreckledfork.com/">thefreckledfork.com</a>
+    <!-- preview -->
     <a href="#words">Read all the words</a>
+    <!-- /preview -->
   </footer>
 
   <dialog id="keep" aria-labelledby="keep-title">

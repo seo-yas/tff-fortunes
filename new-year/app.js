@@ -5,14 +5,14 @@ import { drawPicture } from './picture.js';
 const $ = (s, el = document) => el.querySelector(s);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms) => new Promise((r) => setTimeout(r, still.matches ? 0 : ms));
-const SCREENS = ['landing', 'ask', 'draw', 'result', 'words'];
+const SCREENS = ['landing', 'ask', 'draw', 'result', 'words'].filter((s) => $(`#${s}`)); // 'words' is in the preview only
 const LOOKS = ['midnight', 'morning'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NAMES = { winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Fall' };
 const src = (id) => `cards/${id}.webp`;
 
 const words = await fetch('words.json').then((r) => r.json());
-const state = { screen: 'landing', look: 'midnight', food: null, month: 0, seed: null, pick: null, turned: [false, false, false, false] };
+const state = { screen: 'landing', look: document.body.dataset.look, food: null, month: 0, seed: null, pick: null, turned: [false, false, false, false] };
 let year = null;
 
 /* ---------- looks and screens ---------- */
@@ -32,6 +32,7 @@ function show(id) {
 }
 
 function route() {
+  if (!$('#words')) return;
   if (location.hash === '#words') { listWords(); show('words'); } else if (!$('#words').hidden) show(state.screen);
 }
 
@@ -169,6 +170,16 @@ async function makePicture() {
   }
 }
 
+// The preview's viewer saves files itself. On the web, a phone gets its share sheet (which can save to photos) and a computer gets the file.
+async function savePicture(viewer, filename) {
+  if (viewer) return viewer.save({ filename, data: picture });
+  const file = new File([picture], filename, { type: 'image/png' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] });
+  const url = URL.createObjectURL(picture);
+  Object.assign(document.createElement('a'), { href: url, download: filename }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /* ---------- every line on one page, for reading through ---------- */
 function listWords() {
   const list = $('#word-list');
@@ -214,9 +225,9 @@ $('#picture').addEventListener('click', async () => {
 $('#close').addEventListener('click', () => $('#keep').close());
 $('#keep').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#save').addEventListener('click', async () => {
-  try { await (await downloads).save({ filename: 'my-2027-in-food.png', data: picture }); } catch { /* the viewer said no; the picture is still on screen */ }
+  try { await savePicture(await downloads, 'my-2027-in-food.png'); } catch { /* the viewer said no; the picture is still on screen */ }
 });
-downloads.then((d) => { $('#save').hidden = !d; if (d) $('#keep-title').textContent = 'Your 2027 in food'; });
+downloads.then((d) => { const can = d || !window.claude; $('#save').hidden = !can; if (can) $('#keep-title').textContent = 'Your 2027 in food'; });
 addEventListener('hashchange', route);
 
 // A new version of the preview reloads the page: put the guest back where they were.
@@ -226,7 +237,7 @@ function start(saved) {
     document.querySelectorAll('.tiles input').forEach((i) => { i.checked = i.value === String(i.name === 'food' ? state.food : state.month); });
     readAnswers();
   }
-  setLook(LOOKS.includes(state.look) ? state.look : 'midnight');
+  setLook(LOOKS.includes(state.look) ? state.look : document.body.dataset.look);
   if (state.screen === 'draw') dealFan();
   else if (state.screen === 'result') { year = drawYear(state, words); showYear(); }
   else if (state.screen === 'ask') show('ask');

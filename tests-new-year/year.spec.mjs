@@ -12,8 +12,8 @@ test('every card has a year reading and exactly one season', () => {
   expect(words.birthdays).toHaveLength(12);
 });
 
-test('the words keep the house rules: draft flag, no em dashes, no double hyphens', () => {
-  expect(words.draft).toBe(true);
+test('the words keep the house rules: draft until live, no em dashes, no double hyphens', () => {
+  expect(words.draft).toBe(!JSON.parse(readFileSync('new-year/live.json', 'utf8')).live); // live means Jess said yes
   expect(JSON.stringify(words)).not.toMatch(/\u2014|\u2013|--/);
 });
 
@@ -143,3 +143,32 @@ test('the words page opens with its heading in view', async ({ page }) => {
   await page.waitForTimeout(300);
   await expect(page.locator('#words h2')).toBeInViewport({ ratio: 1 });
 });
+
+for (const [i, look] of ['midnight', 'morning'].entries()) {
+  test(`the readers' page in ${look}: one look, nothing for Jess, a whole pull and a saved picture`, async ({ page }) => {
+    const base = `http://localhost:${4419 + i}/2027/`;
+    const errors = [], outside = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('request', (q) => { if (q.method() !== 'GET' || !(q.url().startsWith(base) || /^(data|blob):/.test(q.url()))) outside.push(q.url()); });
+    await page.addInitScript(() => { navigator.canShare = () => true; navigator.share = async ({ files }) => { window.shared = [files[0].name, files[0].type, files[0].size > 100_000]; }; });
+    await page.goto(`${base}#words`); // the preview's address leads nowhere special here
+    await expect(page.locator('body')).toHaveAttribute('data-look', look);
+    await expect(page.locator('#landing')).toBeVisible();
+    expect(await page.content()).not.toMatch(/Jess|draft|data-set-look/i);
+    expect(await (await page.request.get(`${base}words.json`)).text()).not.toContain('draft');
+    await page.locator('[data-go=ask]').tap();
+    await page.getByRole('radio', { name: 'Soup' }).check();
+    await page.getByRole('radio', { name: 'January' }).check();
+    await page.locator('#deal').tap();
+    await page.waitForTimeout(1200);
+    await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+    await page.locator('#picture').tap();
+    await expect(page.locator('#seasons .told')).toHaveCount(4);
+    await page.locator('#picture').tap();
+    await page.locator('#save').tap();
+    await expect.poll(() => page.evaluate(() => window.shared)).toEqual(['my-2027-in-food.png', 'image/png', true]);
+    expect(errors).toEqual([]);
+    expect(outside).toEqual([]);
+  });
+}
