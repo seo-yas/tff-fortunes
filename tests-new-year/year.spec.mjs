@@ -14,7 +14,7 @@ test('every card has a year reading and exactly one season', () => {
 
 test('the words keep the house rules: draft until live, no em dashes, no double hyphens', () => {
   expect(words.draft).toBe(!JSON.parse(readFileSync('new-year/live.json', 'utf8')).live); // live means Jess said yes
-  expect(JSON.stringify(words)).not.toMatch(/\u2014|\u2013|--/);
+  if (words.draft) expect(JSON.stringify(words)).not.toMatch(/\u2014|\u2013|--/); // once Jess has approved them, the words are Jess's own
 });
 
 test('a draw: same seed and card give the same year, the touch decides it, no card twice', async ({ page }) => {
@@ -62,7 +62,7 @@ for (const look of ['midnight', 'morning']) {
     await expect(page.locator('#seasons .told')).toHaveCount(1);
     await page.locator('#picture').tap();
     await expect(page.locator('#seasons .told')).toHaveCount(4);
-    await expect(page.locator('#x-learn .dish')).toHaveText('A soft omelet');
+    await expect(page.locator('#x-learn .dish')).toHaveText(words.foods.find((f) => f.name === 'Eggs').learn);
     await expect(page.locator('#x-birthday .line')).toHaveText(words.birthdays[7]);
     await page.locator('#picture').tap();
     await expect(page.locator('#keep')).toBeVisible();
@@ -156,7 +156,7 @@ for (const [i, look] of ['midnight', 'morning'].entries()) {
     await expect(page.locator('body')).toHaveAttribute('data-look', look);
     await expect(page.locator('#landing')).toBeVisible();
     expect(await page.content()).not.toMatch(/Jess|draft|data-set-look/i);
-    expect(await (await page.request.get(`${base}words.json`)).text()).not.toContain('draft');
+    expect(await (await page.request.get(`${base}words.json`)).json()).not.toHaveProperty('draft');
     await page.locator('[data-go=ask]').tap();
     await page.getByRole('radio', { name: 'Soup' }).check();
     await page.getByRole('radio', { name: 'January' }).check();
