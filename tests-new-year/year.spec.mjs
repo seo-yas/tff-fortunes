@@ -49,6 +49,8 @@ for (const look of ['midnight', 'morning']) {
     await page.locator(`[data-set-look=${look}]`).tap();
     await page.getByRole('button', { name: 'Pull my year' }).tap();
     await expect(page.locator('#deal')).toBeDisabled();
+    const [food, month] = [await page.locator('#questions > *').nth(0).boundingBox(), await page.locator('#questions > *').nth(1).boundingBox()];
+    expect(month.y - food.y - food.height).toBeGreaterThan(24); // the questions keep their space
     await page.getByRole('radio', { name: 'Eggs' }).check();
     await page.getByRole('radio', { name: 'August' }).check();
     await page.locator('#deal').tap();
