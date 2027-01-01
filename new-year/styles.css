@@ -72,6 +72,11 @@ h1 { font-size: clamp(2.25rem, 10vw, 3.5rem); letter-spacing: -.02em; }
 #questions { display: grid; gap: 32px; max-width: 620px; margin: 12px auto 0; }
 fieldset { border: 0; margin: 0; padding: 0; }
 legend { font-size: 1.75rem; padding: 0; margin-bottom: 14px; }
+.who h2 { font-size: 1.75rem; }
+.who p { margin: 10px 0 0; }
+.who label { display: block; margin: 16px 0 6px; font-weight: 600; }
+.who input { box-sizing: border-box; width: 100%; min-height: 56px; padding: 0 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--tile); color: inherit; font: inherit; font-size: 1.125rem; }
+.who input:focus-visible { outline: 3px solid var(--big); outline-offset: 3px; }
 .tiles { display: grid; gap: 8px; }
 .foods { grid-template-columns: repeat(2, 1fr); }
 .months { grid-template-columns: repeat(4, 1fr); }

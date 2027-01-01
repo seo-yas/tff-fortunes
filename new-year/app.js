@@ -1,7 +1,8 @@
-// Your 2027 in food: the page. It keeps no name and no answers. The live page counts visits and steps (count.js).
+// Your 2027 in food: the page. It keeps no answers. The live page counts visits and steps (count.js), and keeps a name and email only if the guest types them (names.js).
 import { drawYear, cardById, FAN } from './year.js';
 import { drawPicture } from './picture.js';
 import { count } from './count.js';
+import { keepGuest } from './names.js';
 import { FILE_NAME, stamp } from './stamp.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -84,6 +85,7 @@ async function choose(i, button) {
   $('#fan').classList.add('picked');
   year = drawYear(state, words);
   count('select_content', { content_type: 'year card', content_id: year.card.id }); // the card, by Google's own event name, so it shows in reports without set-up
+  keepGuest({ name: $('#name').value.trim(), email: $('#email').value.trim() }, year.card, state.seed);
   const art = new Image();
   art.src = src(year.card.id);
   await Promise.all([wait(750), Promise.race([art.decode().catch(() => {}), wait(3000)])]);
@@ -232,7 +234,7 @@ document.querySelectorAll('[data-set-look]').forEach((b) => b.addEventListener('
 $('[data-go=ask]').addEventListener('click', () => { show('ask'); fetchCards(); count('pull_start'); });
 // Not a <form>: Google's tag reports the first field touched in a form, and that gives the food answer away.
 $('#questions').addEventListener('change', readAnswers);
-$('#deal').addEventListener('click', () => { readAnswers(); if (!$('#deal').disabled) dealFan(); });
+$('#deal').addEventListener('click', () => { readAnswers(); if (!$('#deal').disabled && $('#email').reportValidity()) dealFan(); }); // a mistyped email is pointed out; an empty one is fine
 $('#again').addEventListener('click', () => { dealFan(); count('pull_again'); });
 $('#picture').addEventListener('click', async () => {
   if (state.turned.every(Boolean)) return makePicture();

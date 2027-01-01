@@ -55,6 +55,14 @@
           <legend>When were you born?</legend>
           <div class="tiles months" id="months"></div>
         </fieldset>
+        <div class="who">
+          <h2>Want to tell us who you are?</h2>
+          <p id="who-note">You can skip this. If you fill it in, The Freckled Fork keeps your name, email and card, and may email you.</p>
+          <label for="name">Name (optional)</label>
+          <input id="name" maxlength="60" autocomplete="given-name" aria-describedby="who-note">
+          <label for="email">Email (optional)</label>
+          <input id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="who-note">
+        </div>
         <button class="btn" type="button" id="deal" disabled>Deal the cards</button>
       </div>
     </section>
@@ -101,7 +109,7 @@
   <footer>
     <span class="logo" role="img" aria-label="The Freckled Fork"></span>
     <a href="https://thefreckledfork.com/">thefreckledfork.com</a>
-    <p class="counted">We count visits and cards, never your answers.</p>
+    <p class="counted">We count visits and cards, never your food or birth month.</p>
     <!-- preview -->
     <a href="#words">Read all the words</a>
     <!-- /preview -->
