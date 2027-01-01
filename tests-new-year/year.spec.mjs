@@ -1,4 +1,5 @@
 // The New Year edition: the draw, the words, and a whole pull on a phone in both looks.
+import { crc32 } from 'node:zlib';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { CAT_CARDS } from '../engine/fortune.mjs';
@@ -167,10 +168,29 @@ for (const [i, look] of ['midnight', 'morning'].entries()) {
     await expect(page.locator('#seasons .told')).toHaveCount(4);
     await page.locator('#picture').tap();
     await page.locator('#save').tap();
-    await expect.poll(() => page.evaluate(() => window.shared)).toEqual(['my-2027-in-food.png', 'image/png', true]);
+    await expect.poll(() => page.evaluate(() => window.shared)).toEqual(['the-freckled-fork-my-2027-in-food.png', 'image/png', true]);
+    const saved = Buffer.from((await page.locator('#keep-img').getAttribute('src')).split(',')[1], 'base64'); // press and hold saves this one
+    const details = pngDetails(saved);
+    expect(details.map((d) => d.type)).toEqual(['eXIf', 'iTXt', 'tEXt', 'tEXt', 'tEXt', 'tEXt', 'tEXt']);
+    for (const d of details.slice(0, 2)) for (const word of ['The Freckled Fork', 'https://thefreckledfork.com/']) expect(d.text).toContain(word);
+    expect(details.map((d) => d.text).join()).not.toMatch(/soup|january/i);
+    expect(await page.locator('#keep-img').evaluate((i) => i.decode().then(() => [i.naturalWidth, i.naturalHeight]))).toEqual([1080, 1920]);
     expect(errors).toEqual([]);
     expect(outside).toEqual([]);
   });
+}
+
+// The chunks between a PNG's header and its picture, each with its checksum checked.
+function pngDetails(png) {
+  const found = [];
+  for (let at = 8; at < png.length;) {
+    const size = png.readUInt32BE(at), type = png.toString('latin1', at + 4, at + 8);
+    if (type === 'IDAT') break;
+    expect(png.readUInt32BE(at + 8 + size), type).toBe(crc32(png.subarray(at + 4, at + 8 + size)));
+    if (['eXIf', 'iTXt', 'tEXt'].includes(type)) found.push({ type, text: png.toString('utf8', at + 8, at + 8 + size) });
+    at += 12 + size;
+  }
+  return found;
 }
 
 test('pulling again while the seasons are turning leaves the new draw untouched', async ({ page }) => {
@@ -242,6 +262,7 @@ test('the live page counts the steps, and never the answers', async ({ page }) =
   expect(events[1][2].content_type).toBe('year card');
   expect(ids).toContain(events[1][2].content_id);
   expect(sent.filter((a) => a[0] === 'config')).toHaveLength(1);
+  await expect(page.locator('form')).toHaveCount(0); // Google's own form tracking would send which food was touched first
   expect(JSON.stringify(sent)).not.toMatch(/taco|august|"month"|"food"/i);
 });
 
