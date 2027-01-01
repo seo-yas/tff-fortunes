@@ -228,11 +228,12 @@ test('pulling again while the picture is being made does not show the old pictur
 });
 
 // The readers' page served under the live address, with Google's script replaced by nothing.
-async function live(page, robot) {
-  const asked = [];
+async function live(page, robot, name = '', email = '') {
+  const asked = [], rows = [];
   await page.route('**/*', async (r) => {
     const u = new URL(r.request().url());
     if (u.hostname === 'fortunes.thefreckledfork.com') return r.fulfill({ response: await r.fetch({ url: `http://localhost:4419${u.pathname}` }) });
+    if (u.hostname === 'script.google.com') { rows.push(JSON.parse(r.request().postData())); return r.fulfill({ json: { ok: true }, headers: { 'access-control-allow-origin': '*' } }); }
     if (!/^(data|blob):/.test(u.protocol)) { asked.push(u.href); return r.fulfill({ contentType: 'text/javascript', body: '' }); }
     return r.continue();
   });
@@ -244,6 +245,13 @@ async function live(page, robot) {
   await page.locator('[data-go=ask]').tap();
   await page.getByRole('radio', { name: 'Tacos' }).check();
   await page.getByRole('radio', { name: 'August' }).check();
+  if (name) await page.locator('#name').fill(name);
+  if (email) {
+    await page.locator('#email').fill('sam@');
+    await page.locator('#deal').tap();
+    await expect(page.locator('#draw')).toBeHidden(); // a mistyped email is pointed out first
+    await page.locator('#email').fill(email);
+  }
   await page.locator('#deal').tap();
   await page.waitForTimeout(1200);
   await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
@@ -253,11 +261,12 @@ async function live(page, robot) {
   await page.locator('#save').tap();
   await page.locator('#close').tap();
   await page.locator('#again').tap();
-  return { asked, sent: await page.evaluate(() => (window.dataLayer || []).map((a) => [...a])) };
+  return { asked, rows, sent: await page.evaluate(() => (window.dataLayer || []).map((a) => [...a])) };
 }
 
 test('the live page counts the steps, and never the answers', async ({ page }) => {
-  const { asked, sent } = await live(page, false);
+  const { asked, sent, rows } = await live(page, false); // nothing typed: nothing goes to the Sheet
+  expect(rows).toEqual([]);
   expect(asked).toEqual(['https://www.googletagmanager.com/gtag/js?id=GT-T565T79P']);
   const events = sent.filter((a) => a[0] === 'event');
   expect(events.map((a) => a[1])).toEqual(['pull_start', 'select_content', 'seasons_done', 'picture_made', 'picture_saved', 'pull_again']);
@@ -268,7 +277,22 @@ test('the live page counts the steps, and never the answers', async ({ page }) =
   expect(JSON.stringify(sent)).not.toMatch(/taco|august|"month"|"food"/i);
 });
 
+test('a typed name and email go to our own Sheet with the card, and never to Google', async ({ page }) => {
+  const { sent, rows } = await live(page, false, '  Sam ', 'sam@example.com');
+  expect(rows).toHaveLength(1);
+  expect(Object.keys(rows[0])).toEqual(['submitted_at', 'name', 'email', 'card_id', 'card_title', 'fortune_seed', 'source']);
+  expect(rows[0]).toMatchObject({ name: 'Sam', email: 'sam@example.com', source: 'new-year-2027', fortune_seed: expect.stringMatching(/^2027-\d+$/) });
+  expect(ids).toContain(rows[0].card_id);
+  expect(JSON.stringify(sent)).not.toMatch(/sam/i);
+});
+
+test('an email without a name is kept too', async ({ page }) => {
+  const { rows } = await live(page, false, '', 'sam@example.com');
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ name: '(no name)', email: 'sam@example.com' }); // the Sheet refuses a row without a name
+});
+
 test('our own test browsers are not counted on the live page', async ({ page }) => {
-  const { asked, sent } = await live(page, true);
-  expect([asked, sent]).toEqual([[], []]);
+  const { asked, sent, rows } = await live(page, true, 'Sam', 'sam@example.com');
+  expect([asked, sent, rows]).toEqual([[], [], []]);
 });
