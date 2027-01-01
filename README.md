@@ -14,7 +14,7 @@ The reading text is `engine/readings.json`: Jess's words, one `tagline` and `tex
 
 ## New Year edition (draft, not on the live site)
 
-`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores and sends nothing. The live build leaves it out while `new-year/live.json` says `"live": false`, so merging it that way changes nothing for guests. The words in `new-year/words.json` are drafts for Jess (`draft: true`).
+`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores and sends nothing. The live build leaves it out while `new-year/live.json` says `"live": false`, so merging it that way changes nothing for guests. `new-year/words.json` holds placeholders: the draft words are kept out of this public repo until Jess approves them, and go back in before it goes live.
 
 - `node scripts/build-new-year.mjs`, then `node scripts/serve.mjs 4418 _new-year`
 - Tests: `npx playwright test -c playwright.new-year.config.mjs`

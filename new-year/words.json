@@ -2,87 +2,271 @@
   "_status": "DRAFT. Written as Jess by the system on 2026-12-27, a starting point for Jess to use, change or drop. Jess decides; nothing here is published.",
   "draft": true,
   "year": {
-    "the-fool": { "tagline": "Order the one you've never tried", "text": "Say yes to the dinner you'd normally talk yourself out of. Point at the menu if you have to. Sushi packed a sack of buns and no plan... and look at that face. Not one regret." },
-    "the-magician": { "tagline": "Dinner is already in there", "text": "Half an onion, the end of the rice, one heroic egg. This is the year you stop shopping for a dinner you already own. Peppers waves the spoon... you do the rest." },
-    "the-high-priestess": { "tagline": "Turn the recipe face down", "text": "You know what garlic smells like ten seconds before it burns. That's knowledge, babe. Taste as you go, and salt it until it sounds like you." },
-    "the-empress": { "tagline": "Let somebody feed you", "text": "You've been the one holding the tongs for a long time. Sit down. Take the plate with the good piece on it, and do not get up to help with the dishes." },
-    "the-emperor": { "tagline": "One dinner, same night, every month", "text": "Pick a Thursday. Same table, same pot, whoever shows up. By June nobody will need a text to remember. The food can be boring... they're coming for the chairs." },
-    "the-hierophant": { "tagline": "Get the recipe in writing", "text": "Somebody in your family makes one thing without measuring. Go stand next to them with a pen. When they say \"until it looks right,\" write that down too." },
-    "the-lovers": { "tagline": "Two forks, one plate", "text": "Order one dessert on purpose. Cook with your person, even if one of you just leans on the counter and talks. The onions take longer that way, and they come out sweeter." },
-    "the-chariot": { "tagline": "Pack real sandwiches", "text": "There's some driving in this one. Wrap the good sandwiches in foil and put your passenger in charge of the pickles. Stop at the farm stand with the hand-painted sign. Always stop." },
-    "strength": { "tagline": "Eat before you're furious", "text": "There is a version of noon where you sit down with a fork. Your body has been asking for it since about 2019, and she's been very patient. Give her the soup... and the bread." },
-    "the-hermit": { "tagline": "Dinner for one, the good bowl", "text": "Cloth napkin. A candle, why not. Keep a few nights empty and cook something slow with nobody asking when it's ready. Then come find us and tell us what it was." },
-    "wheel-of-fortune": { "tagline": "Swap one dinner out", "text": "Everybody has a rotation, and yours is older than your phone. Change one thing on it. Just one... by December the whole wheel has moved and you still got to keep taco night." },
-    "justice": { "tagline": "Take the corner piece", "text": "You cut the lasagna for everyone, and every time you hand off the crispy edge. Not this year. You cooked it. Weigh that honestly and put the corner on your own plate." },
-    "the-hanged-one": { "tagline": "Leave it alone in the pan", "text": "Most of what goes wrong with mushrooms is touching them. Same with a few other things you've been poking at... give it four more minutes. Peppers has been upside down since Tuesday and has never looked better." },
-    "death": { "tagline": "Say goodbye to the paprika from 2011", "text": "It's red dust with a label, honey. Thank it and let it go. The casserole you never liked can go too, and so can the manual for the bread machine. Look at all this room on the shelf." },
-    "temperance": { "tagline": "Try lemon first", "text": "Flat soup, flat week... it's usually missing a squeeze of something. This year wants small corrections from you, a pinch here and there, and no brand new personality every Monday." },
-    "the-devil": { "tagline": "Butter, obviously", "text": "In January somebody will tell you to cut something out. Do not let it be the butter. Eat the crispy bits standing at the stove like a criminal... and fine, share the second helping." },
-    "the-tower": { "tagline": "The cake is going to fall", "text": "It'll happen this year, and it'll happen with people on the way over. Break it up, layer it with cream, call it trifle. Nobody turns down trifle." },
-    "the-star": { "tagline": "Grow one thing you can eat", "text": "Basil on the windowsill counts. So does a tomato in a bucket by the back steps. Go out in your socks every morning and check on it like it's a baby. Hope is mostly watering." },
-    "the-moon": { "tagline": "The midnight kitchen is open", "text": "A few of your best meals will be eaten by the light of the fridge. Cold noodles. Toast at two in the morning. You can be unsure about your whole life and still be sure about toast." },
-    "the-sun": { "tagline": "Eat outside before it's perfect", "text": "Don't wait on the patio furniture. Sit on the curb. Sit on the tailgate. Peppers found the warm spot and left some room for you... bring a peach and no napkin." },
-    "judgement": { "tagline": "Call the people you keep meaning to feed", "text": "You've been saying \"we should have you over\" for two years. They'd come. They'd come for grilled cheese! Pick up the phone and forgive whoever forgot whose birthday." },
-    "the-world": { "tagline": "Eat your way around the block", "text": "Your neighbor makes something you've only ever smelled through the wall. Go ask. Then take one of yours over in the same container, because you never give a dish back empty." },
-    "the-pet-parade": { "tagline": "Stop counting heads", "text": "Your table's about to get loud. Somebody's bringing a dog and somebody's bringing a boyfriend nobody has met. Make the big pot, the one that stretches... there's always one more bowl in there." },
-    "the-pass": { "tagline": "Order's up", "text": "You've been fussing with that plate long enough. It's done, honey. Bring the pie to the party, say you made it, and don't tell anyone what's wrong with it before they've had a bite." }
+    "the-fool": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-magician": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-high-priestess": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-empress": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-emperor": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-hierophant": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-lovers": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-chariot": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "strength": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-hermit": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "wheel-of-fortune": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "justice": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-hanged-one": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "death": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "temperance": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-devil": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-tower": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-star": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-moon": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-sun": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "judgement": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-world": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-pet-parade": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    },
+    "the-pass": {
+      "tagline": "Words to come",
+      "text": "Words to come"
+    }
   },
   "seasons": {
     "winter": {
-      "the-hermit": { "dish": "A pot of beans", "line": "One bay leaf and a whole afternoon. Freeze a jar for the night you can't." },
-      "the-star": { "dish": "Oranges by the bag", "line": "It's dark before dinner, so peel something bright." },
-      "the-high-priestess": { "dish": "Broth in a mug", "line": "Drink it before you answer anybody." },
-      "the-emperor": { "dish": "The big Sunday roast", "line": "Heavy pan, and every chair you own pulled up to it." },
-      "the-moon": { "dish": "Pancakes for dinner", "line": "After dark, in pajamas, no explanation given." },
-      "justice": { "dish": "Baked ziti, extra crispy", "line": "Fight fair for the burnt bits." }
+      "the-hermit": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-star": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-high-priestess": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-emperor": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-moon": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "justice": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      }
     },
     "spring": {
-      "the-fool": { "dish": "Ramps from the farm stand", "line": "One bunch, and the whole car will know about it." },
-      "temperance": { "dish": "Asparagus and lemon", "line": "Hot pan, five minutes, squeeze it like you mean it." },
-      "the-magician": { "dish": "Green soup", "line": "All the herbs with one good day left. Blend. Ta-da." },
-      "judgement": { "dish": "Soft eggs and chives", "line": "The chives came back without being asked. Take the hint." },
-      "the-tower": { "dish": "Strawberry shortcake", "line": "Stack it too high and eat it with a spoon." },
-      "the-hanged-one": { "dish": "Slow, slow onions", "line": "Forty minutes on low. Go look at the trees." }
+      "the-fool": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "temperance": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-magician": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "judgement": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-tower": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-hanged-one": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      }
     },
     "summer": {
-      "the-sun": { "dish": "A peach over the sink", "line": "Lean forward. Let it run to your elbows." },
-      "strength": { "dish": "Cold noodles in the shade", "line": "It's ninety degrees. Leave the oven out of this." },
-      "the-chariot": { "dish": "Roadside hot dogs", "line": "Mustard in the cup holder. Nobody's judging." },
-      "the-devil": { "dish": "Corn, too much butter", "line": "Roll it right on the stick. Deny everything." },
-      "the-world": { "dish": "Somebody else's tomatoes", "line": "Thick slices, big salt. Say thank you with your mouth full." },
-      "the-lovers": { "dish": "Blistered okra", "line": "Straight from the pan. Race for the crispy ones." }
+      "the-sun": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "strength": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-chariot": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-devil": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-world": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-lovers": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      }
     },
     "autumn": {
-      "the-empress": { "dish": "A squash that needs a seatbelt", "line": "Roast half. Name the other half." },
-      "death": { "dish": "The last tomato sandwich", "line": "You'll know it when you're eating it. Sit down for that one." },
-      "wheel-of-fortune": { "dish": "Apple everything", "line": "You bought the big bag. That was a choice." },
-      "the-pet-parade": { "dish": "Chili for whoever's coming", "line": "Double it. Somebody's cousin is already parking." },
-      "the-pass": { "dish": "Thanksgiving, by the stove", "line": "Best seat in the house, stolen skin and all." },
-      "the-hierophant": { "dish": "The family stuffing", "line": "Exactly how it's always been. Don't improve it." }
+      "the-empress": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "death": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "wheel-of-fortune": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-pet-parade": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-pass": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      },
+      "the-hierophant": {
+        "dish": "Words to come",
+        "line": "Words to come"
+      }
     }
   },
   "foods": [
-    { "id": "soup", "name": "Soup", "learn": "Stock from scraps", "line": "Bones and onion skins in a freezer bag. When the bag won't close, that's your Sunday." },
-    { "id": "pasta", "name": "Pasta", "learn": "The butter and tomato sauce", "line": "One can of tomatoes, a lot of butter, an onion cut in half, forty-five minutes. It's Marcella Hazan's, and she was right." },
-    { "id": "eggs", "name": "Eggs", "learn": "A soft omelet", "line": "Low heat, and take your time. The first four will be scrambled eggs. Eat those too." },
-    { "id": "tacos", "name": "Tacos", "learn": "Your own tortillas", "line": "Masa harina, warm water, salt, a very hot pan. The ugly ones taste exactly the same." },
-    { "id": "takeout", "name": "Takeout", "learn": "Fried rice", "line": "It wants yesterday's rice, so you're already halfway there. Hot pan, cold rice, crack the egg right in." },
-    { "id": "toast", "name": "Toast", "learn": "A loaf that kneads itself", "line": "Flour, water, salt, a pinch of yeast. Leave it on the counter overnight and go to bed." },
-    { "id": "salad", "name": "Salad", "learn": "Dressing in a jar", "line": "Three parts oil, one part vinegar, a spoon of mustard. Shake it. Keep it where you can see it." },
-    { "id": "dessert", "name": "Dessert", "learn": "Pie crust", "line": "Cold butter, cold water, cold hands. If you can still see the butter, stop." }
+    {
+      "id": "soup",
+      "name": "Soup",
+      "learn": "Words to come",
+      "line": "Words to come"
+    },
+    {
+      "id": "pasta",
+      "name": "Pasta",
+      "learn": "Words to come",
+      "line": "Words to come"
+    },
+    {
+      "id": "eggs",
+      "name": "Eggs",
+      "learn": "Words to come",
+      "line": "Words to come"
+    },
+    {
+      "id": "tacos",
+      "name": "Tacos",
+      "learn": "Words to come",
+      "line": "Words to come"
+    },
+    {
+      "id": "takeout",
+      "name": "Takeout",
+      "learn": "Words to come",
+      "line": "Words to come"
+    },
+    {
+      "id": "toast",
+      "name": "Toast",
+      "learn": "Words to come",
+      "line": "Words to come"
+    },
+    {
+      "id": "salad",
+      "name": "Salad",
+      "learn": "Words to come",
+      "line": "Words to come"
+    },
+    {
+      "id": "dessert",
+      "name": "Dessert",
+      "learn": "Words to come",
+      "line": "Words to come"
+    }
   ],
   "birthdays": [
-    "Short ribs, all day in the oven. Somebody else washes the pot.",
-    "French onion soup with the cheese burnt at the edges.",
-    "Roast chicken. You get the skin, and nobody argues.",
-    "Lamb chops, eaten with your fingers.",
-    "Ramps on everything, then cake for breakfast the next day.",
-    "Strawberries first. Fried chicken second. Strawberries again.",
-    "Corn on the porch steps, paper towels for plates.",
-    "A tomato sandwich to start, then a real dinner in a real chair.",
-    "Pork chops with the last corn and the first apples.",
-    "Squash soup in the big bowls. Cake comes before the soup.",
-    "Not turkey. Dumplings, as many as the table can fold.",
-    "Spicy noodles, your own cake, not one thing with a holly leaf on it."
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come",
+    "Words to come"
   ]
 }
