@@ -158,10 +158,13 @@ let picture = null;
 
 async function makePicture() {
   const button = $('#picture');
+  const mine = state.turned; // a new draw replaces it, and this picture is dropped
   button.disabled = true;
   try {
     const canvas = await drawPicture(year, state.look);
-    picture = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    if (state.turned !== mine) return;
+    picture = blob;
     $('#keep-img').src = canvas.toDataURL('image/jpeg', 0.92);
     $('#keep-img').alt = `My 2027 in food: ${year.card.title}. ${year.tagline}. ${year.seasons.map((s) => `${NAMES[s.season]}: ${s.dish}`).join('. ')}.`;
     $('#keep').showModal();

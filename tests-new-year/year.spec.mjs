@@ -188,3 +188,19 @@ test('pulling again while the seasons are turning leaves the new draw untouched'
   await expect(page.locator('#year-card')).toHaveClass(/open/);
   await expect(page.locator('#seasons .told')).toHaveCount(0);
 });
+
+test('pulling again while the picture is being made does not show the old picture', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-go=ask]').tap();
+  await page.getByRole('radio', { name: 'Eggs' }).check();
+  await page.getByRole('radio', { name: 'August' }).check();
+  await page.locator('#deal').tap();
+  await page.waitForTimeout(1200);
+  await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+  await page.locator('#picture').tap();
+  await expect(page.locator('#seasons .told')).toHaveCount(4);
+  await page.evaluate(() => { document.querySelector('#picture').click(); document.querySelector('#again').click(); });
+  await expect(page.locator('#picture')).toBeEnabled(); // the old picture has finished
+  await expect(page.locator('#fan button')).toHaveCount(9);
+  await expect(page.locator('#keep')).toBeHidden();
+});
