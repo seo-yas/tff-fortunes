@@ -23,8 +23,8 @@ export function buildNewYear(out, look = null) {
     .replace('data-look="midnight"', `data-look="${look}"`);
   if (/Jess|draft|#words|data-set-look/i.test(html) || !html.includes(`data-look="${look}"`)) throw new Error('the readers\' page still holds preview parts');
   writeFileSync(`${out}/index.html`, html);
-  const { draft, ...words } = JSON.parse(readFileSync(`${out}/words.json`, 'utf8'));
-  writeFileSync(`${out}/words.json`, JSON.stringify(words));
+  const { year, seasons, foods, birthdays } = JSON.parse(readFileSync(`${out}/words.json`, 'utf8')); // only what guests read, no notes
+  writeFileSync(`${out}/words.json`, JSON.stringify({ year, seasons, foods, birthdays }));
 }
 
 // What the live site asks for. It refuses to go live without a picked look or while the words are still drafts.

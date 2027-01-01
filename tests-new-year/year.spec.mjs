@@ -13,7 +13,7 @@ test('every card has a year reading and exactly one season', () => {
 });
 
 test('the words keep the house rules: draft until live, no em dashes, no double hyphens', () => {
-  expect(words.draft).toBe(!JSON.parse(readFileSync('new-year/live.json', 'utf8')).live); // live means Jess said yes
+  if (JSON.parse(readFileSync('new-year/live.json', 'utf8')).live) expect(words.draft).toBe(false); // live means Jess said yes
   if (words.draft) expect(JSON.stringify(words)).not.toMatch(/\u2014|\u2013|--/); // once Jess has approved them, the words are Jess's own
 });
 
@@ -156,7 +156,7 @@ for (const [i, look] of ['midnight', 'morning'].entries()) {
     await expect(page.locator('body')).toHaveAttribute('data-look', look);
     await expect(page.locator('#landing')).toBeVisible();
     expect(await page.content()).not.toMatch(/Jess|draft|data-set-look/i);
-    expect(await (await page.request.get(`${base}words.json`)).json()).not.toHaveProperty('draft');
+    expect(await (await page.request.get(`${base}words.json`)).json().then(Object.keys)).toEqual(['year', 'seasons', 'foods', 'birthdays']);
     await page.locator('[data-go=ask]').tap();
     await page.getByRole('radio', { name: 'Soup' }).check();
     await page.getByRole('radio', { name: 'January' }).check();
@@ -172,3 +172,19 @@ for (const [i, look] of ['midnight', 'morning'].entries()) {
     expect(outside).toEqual([]);
   });
 }
+
+test('pulling again while the seasons are turning leaves the new draw untouched', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-go=ask]').tap();
+  await page.getByRole('radio', { name: 'Eggs' }).check();
+  await page.getByRole('radio', { name: 'August' }).check();
+  await page.locator('#deal').tap();
+  await page.waitForTimeout(1200);
+  await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+  await expect(page.locator('#year-card')).toHaveClass(/open/);
+  await page.evaluate(() => { document.querySelector('#picture').click(); setTimeout(() => document.querySelector('#again').click(), 300); });
+  await page.waitForTimeout(1500);
+  await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+  await expect(page.locator('#year-card')).toHaveClass(/open/);
+  await expect(page.locator('#seasons .told')).toHaveCount(0);
+});

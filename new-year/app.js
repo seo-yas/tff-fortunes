@@ -220,7 +220,8 @@ $('#again').addEventListener('click', dealFan);
 $('#picture').addEventListener('click', async () => {
   if (state.turned.every(Boolean)) return makePicture();
   $('#turn-title').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
-  for (let i = 0; i < 4; i++) if (!state.turned[i]) { turn(i); await wait(260); }
+  const mine = state.turned; // a new draw replaces it, and this one stops
+  for (let i = 0; i < 4 && state.turned === mine; i++) if (!mine[i]) { turn(i); await wait(260); }
 });
 $('#close').addEventListener('click', () => $('#keep').close());
 $('#keep').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
