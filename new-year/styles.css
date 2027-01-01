@@ -133,6 +133,7 @@ legend { font-size: 1.75rem; padding: 0; margin-bottom: 14px; }
 #words .btn { margin-top: 32px; }
 
 footer { position: relative; display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; justify-content: center; padding: 8px 20px 28px; font-size: .9375rem; }
+footer .counted { flex-basis: 100%; margin: 0; text-align: center; font-size: .8125rem; opacity: .8; }
 footer a { color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
 .logo { width: 40px; height: 48px; background: var(--ink); -webkit-mask: url(img/logo.png) center / contain no-repeat; mask: url(img/logo.png) center / contain no-repeat; }
 

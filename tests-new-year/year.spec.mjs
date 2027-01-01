@@ -204,3 +204,48 @@ test('pulling again while the picture is being made does not show the old pictur
   await expect(page.locator('#fan button')).toHaveCount(9);
   await expect(page.locator('#keep')).toBeHidden();
 });
+
+// The readers' page served under the live address, with Google's script replaced by nothing.
+async function live(page, robot) {
+  const asked = [];
+  await page.route('**/*', async (r) => {
+    const u = new URL(r.request().url());
+    if (u.hostname === 'fortunes.thefreckledfork.com') return r.fulfill({ response: await r.fetch({ url: `http://localhost:4419${u.pathname}` }) });
+    if (!/^(data|blob):/.test(u.protocol)) { asked.push(u.href); return r.fulfill({ contentType: 'text/javascript', body: '' }); }
+    return r.continue();
+  });
+  await page.addInitScript((w) => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => w });
+    navigator.canShare = () => true; navigator.share = async () => {};
+  }, robot);
+  await page.goto('https://fortunes.thefreckledfork.com/2027/');
+  await page.locator('[data-go=ask]').tap();
+  await page.getByRole('radio', { name: 'Tacos' }).check();
+  await page.getByRole('radio', { name: 'August' }).check();
+  await page.locator('#deal').tap();
+  await page.waitForTimeout(1200);
+  await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+  await page.locator('#picture').tap();
+  await expect(page.locator('#seasons .told')).toHaveCount(4);
+  await page.locator('#picture').tap();
+  await page.locator('#save').tap();
+  await page.locator('#close').tap();
+  await page.locator('#again').tap();
+  return { asked, sent: await page.evaluate(() => (window.dataLayer || []).map((a) => [...a])) };
+}
+
+test('the live page counts the steps, and never the answers', async ({ page }) => {
+  const { asked, sent } = await live(page, false);
+  expect(asked).toEqual(['https://www.googletagmanager.com/gtag/js?id=GT-T565T79P']);
+  const events = sent.filter((a) => a[0] === 'event');
+  expect(events.map((a) => a[1])).toEqual(['pull_start', 'select_content', 'seasons_done', 'picture_made', 'picture_saved', 'pull_again']);
+  expect(events[1][2].content_type).toBe('year card');
+  expect(ids).toContain(events[1][2].content_id);
+  expect(sent.filter((a) => a[0] === 'config')).toHaveLength(1);
+  expect(JSON.stringify(sent)).not.toMatch(/taco|august|"month"|"food"/i);
+});
+
+test('our own test browsers are not counted on the live page', async ({ page }) => {
+  const { asked, sent } = await live(page, true);
+  expect([asked, sent]).toEqual([[], []]);
+});

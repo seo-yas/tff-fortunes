@@ -14,7 +14,7 @@ The reading text is `engine/readings.json`: Jess's words, one `tagline` and `tex
 
 ## New Year edition (at /2027/)
 
-`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores and sends nothing. Jess said yes to the words on 2027-01-01. `new-year/live.json` switches it on and off: with `"live": false` the live build leaves it out.
+`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores nothing. The live page counts visits and steps in The Freckled Fork's Google Analytics (`new-year/count.js`): `pull_start`, `select_content` with the year card, `seasons_done`, `picture_made`, `picture_saved`, `pull_again`. Food, birth month and names never go to Google. Jess said yes to the words on 2027-01-01. `new-year/live.json` switches it on and off: with `"live": false` the live build leaves it out.
 
 - `node scripts/build-new-year.mjs`, then `node scripts/serve.mjs 4418 _new-year`
 - Tests: `npx playwright test -c playwright.new-year.config.mjs`
