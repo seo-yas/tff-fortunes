@@ -143,7 +143,7 @@ test('offline: draw works with no signal, row queues, sends when back online', a
   await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(() => posts.length).toBe(1);
-  expect(await page.evaluate(() => window.__fff.queue().length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.__fff.queue().length)).toBe(0); // the row goes once the reply is read, just after the post is seen
 });
 
 test('save image: a 1080x1920 PNG download when there is no share sheet', async ({ page }) => {

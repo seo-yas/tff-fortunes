@@ -1,6 +1,8 @@
-// Your 2027 in food: the page. It keeps nothing: no name, no storage, no request beyond its own files.
+// Your 2027 in food: the page. It keeps no name and no answers. The live page counts visits and steps (count.js).
 import { drawYear, cardById, FAN } from './year.js';
 import { drawPicture } from './picture.js';
+import { count } from './count.js';
+import { FILE_NAME, stamp } from './stamp.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,9 +47,9 @@ function tile(name, value, label) {
 }
 
 function readAnswers() {
-  const f = new FormData($('#ask-form'));
-  state.food = f.get('food');
-  state.month = Number(f.get('month')) || 0;
+  const picked = (name) => $(`#questions input[name=${name}]:checked`)?.value;
+  state.food = picked('food');
+  state.month = Number(picked('month')) || 0;
   $('#deal').disabled = !(state.food && state.month);
 }
 
@@ -81,6 +83,7 @@ async function choose(i, button) {
   button.classList.add('mine');
   $('#fan').classList.add('picked');
   year = drawYear(state, words);
+  count('select_content', { content_type: 'year card', content_id: year.card.id }); // the card, by Google's own event name, so it shows in reports without set-up
   const art = new Image();
   art.src = src(year.card.id);
   await Promise.all([wait(750), Promise.race([art.decode().catch(() => {}), wait(3000)])]);
@@ -143,6 +146,7 @@ function turn(i) {
   state.turned[i] = true;
   tell(i);
   finish();
+  if (state.turned.every(Boolean)) count('seasons_done');
 }
 
 function finish() {
@@ -156,18 +160,27 @@ function finish() {
 const downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
 let picture = null;
 
+const dataUrl = (blob) => new Promise((done, fail) => {
+  const reader = new FileReader();
+  reader.onload = () => done(reader.result);
+  reader.onerror = () => fail(reader.error);
+  reader.readAsDataURL(blob);
+});
+
 async function makePicture() {
   const button = $('#picture');
   const mine = state.turned; // a new draw replaces it, and this picture is dropped
   button.disabled = true;
   try {
     const canvas = await drawPicture(year, state.look);
-    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const blob = stamp(await new Promise((r) => canvas.toBlob(r, 'image/png')));
+    const shown = await dataUrl(blob); // the same file, so a picture saved by press and hold keeps its details
     if (state.turned !== mine) return;
     picture = blob;
-    $('#keep-img').src = canvas.toDataURL('image/jpeg', 0.92);
+    $('#keep-img').src = shown;
     $('#keep-img').alt = `My 2027 in food: ${year.card.title}. ${year.tagline}. ${year.seasons.map((s) => `${NAMES[s.season]}: ${s.dish}`).join('. ')}.`;
     $('#keep').showModal();
+    count('picture_made');
   } finally {
     button.disabled = false;
   }
@@ -216,10 +229,11 @@ $('#sky').append(...Array.from({ length: 18 }, (_, i) => {
 }));
 
 document.querySelectorAll('[data-set-look]').forEach((b) => b.addEventListener('click', () => setLook(b.dataset.setLook)));
-$('[data-go=ask]').addEventListener('click', () => { show('ask'); fetchCards(); });
-$('#ask-form').addEventListener('change', readAnswers);
-$('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); readAnswers(); if (!$('#deal').disabled) dealFan(); });
-$('#again').addEventListener('click', dealFan);
+$('[data-go=ask]').addEventListener('click', () => { show('ask'); fetchCards(); count('pull_start'); });
+// Not a <form>: Google's tag reports the first field touched in a form, and that gives the food answer away.
+$('#questions').addEventListener('change', readAnswers);
+$('#deal').addEventListener('click', () => { readAnswers(); if (!$('#deal').disabled) dealFan(); });
+$('#again').addEventListener('click', () => { dealFan(); count('pull_again'); });
 $('#picture').addEventListener('click', async () => {
   if (state.turned.every(Boolean)) return makePicture();
   $('#turn-title').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
@@ -229,7 +243,7 @@ $('#picture').addEventListener('click', async () => {
 $('#close').addEventListener('click', () => $('#keep').close());
 $('#keep').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#save').addEventListener('click', async () => {
-  try { await savePicture(await downloads, 'my-2027-in-food.png'); } catch { /* the viewer said no; the picture is still on screen */ }
+  try { await savePicture(await downloads, FILE_NAME); count('picture_saved'); } catch { /* the viewer said no; the picture is still on screen */ }
 });
 downloads.then((d) => { const can = d || !window.claude; $('#save').hidden = !can; if (can) $('#keep-title').textContent = 'Your 2027 in food'; });
 addEventListener('hashchange', route);

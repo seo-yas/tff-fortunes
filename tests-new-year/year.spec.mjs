@@ -1,4 +1,5 @@
 // The New Year edition: the draw, the words, and a whole pull on a phone in both looks.
+import { crc32 } from 'node:zlib';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { CAT_CARDS } from '../engine/fortune.mjs';
@@ -48,6 +49,8 @@ for (const look of ['midnight', 'morning']) {
     await page.locator(`[data-set-look=${look}]`).tap();
     await page.getByRole('button', { name: 'Pull my year' }).tap();
     await expect(page.locator('#deal')).toBeDisabled();
+    const [food, month] = [await page.locator('#questions > *').nth(0).boundingBox(), await page.locator('#questions > *').nth(1).boundingBox()];
+    expect(month.y - food.y - food.height).toBeGreaterThan(24); // the questions keep their space
     await page.getByRole('radio', { name: 'Eggs' }).check();
     await page.getByRole('radio', { name: 'August' }).check();
     await page.locator('#deal').tap();
@@ -167,10 +170,29 @@ for (const [i, look] of ['midnight', 'morning'].entries()) {
     await expect(page.locator('#seasons .told')).toHaveCount(4);
     await page.locator('#picture').tap();
     await page.locator('#save').tap();
-    await expect.poll(() => page.evaluate(() => window.shared)).toEqual(['my-2027-in-food.png', 'image/png', true]);
+    await expect.poll(() => page.evaluate(() => window.shared)).toEqual(['the-freckled-fork-my-2027-in-food.png', 'image/png', true]);
+    const saved = Buffer.from((await page.locator('#keep-img').getAttribute('src')).split(',')[1], 'base64'); // press and hold saves this one
+    const details = pngDetails(saved);
+    expect(details.map((d) => d.type)).toEqual(['eXIf', 'iTXt', 'tEXt', 'tEXt', 'tEXt', 'tEXt', 'tEXt']);
+    for (const d of details.slice(0, 2)) for (const word of ['The Freckled Fork', 'https://thefreckledfork.com/']) expect(d.text).toContain(word);
+    expect(details.map((d) => d.text).join()).not.toMatch(/soup|january/i);
+    expect(await page.locator('#keep-img').evaluate((i) => i.decode().then(() => [i.naturalWidth, i.naturalHeight]))).toEqual([1080, 1920]);
     expect(errors).toEqual([]);
     expect(outside).toEqual([]);
   });
+}
+
+// The chunks between a PNG's header and its picture, each with its checksum checked.
+function pngDetails(png) {
+  const found = [];
+  for (let at = 8; at < png.length;) {
+    const size = png.readUInt32BE(at), type = png.toString('latin1', at + 4, at + 8);
+    if (type === 'IDAT') break;
+    expect(png.readUInt32BE(at + 8 + size), type).toBe(crc32(png.subarray(at + 4, at + 8 + size)));
+    if (['eXIf', 'iTXt', 'tEXt'].includes(type)) found.push({ type, text: png.toString('utf8', at + 8, at + 8 + size) });
+    at += 12 + size;
+  }
+  return found;
 }
 
 test('pulling again while the seasons are turning leaves the new draw untouched', async ({ page }) => {
@@ -203,4 +225,50 @@ test('pulling again while the picture is being made does not show the old pictur
   await expect(page.locator('#picture')).toBeEnabled(); // the old picture has finished
   await expect(page.locator('#fan button')).toHaveCount(9);
   await expect(page.locator('#keep')).toBeHidden();
+});
+
+// The readers' page served under the live address, with Google's script replaced by nothing.
+async function live(page, robot) {
+  const asked = [];
+  await page.route('**/*', async (r) => {
+    const u = new URL(r.request().url());
+    if (u.hostname === 'fortunes.thefreckledfork.com') return r.fulfill({ response: await r.fetch({ url: `http://localhost:4419${u.pathname}` }) });
+    if (!/^(data|blob):/.test(u.protocol)) { asked.push(u.href); return r.fulfill({ contentType: 'text/javascript', body: '' }); }
+    return r.continue();
+  });
+  await page.addInitScript((w) => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => w });
+    navigator.canShare = () => true; navigator.share = async () => {};
+  }, robot);
+  await page.goto('https://fortunes.thefreckledfork.com/2027/');
+  await page.locator('[data-go=ask]').tap();
+  await page.getByRole('radio', { name: 'Tacos' }).check();
+  await page.getByRole('radio', { name: 'August' }).check();
+  await page.locator('#deal').tap();
+  await page.waitForTimeout(1200);
+  await page.locator('#fan button').nth(4).tap({ position: { x: 12, y: 60 } });
+  await page.locator('#picture').tap();
+  await expect(page.locator('#seasons .told')).toHaveCount(4);
+  await page.locator('#picture').tap();
+  await page.locator('#save').tap();
+  await page.locator('#close').tap();
+  await page.locator('#again').tap();
+  return { asked, sent: await page.evaluate(() => (window.dataLayer || []).map((a) => [...a])) };
+}
+
+test('the live page counts the steps, and never the answers', async ({ page }) => {
+  const { asked, sent } = await live(page, false);
+  expect(asked).toEqual(['https://www.googletagmanager.com/gtag/js?id=GT-T565T79P']);
+  const events = sent.filter((a) => a[0] === 'event');
+  expect(events.map((a) => a[1])).toEqual(['pull_start', 'select_content', 'seasons_done', 'picture_made', 'picture_saved', 'pull_again']);
+  expect(events[1][2].content_type).toBe('year card');
+  expect(ids).toContain(events[1][2].content_id);
+  expect(sent.filter((a) => a[0] === 'config')).toHaveLength(1);
+  await expect(page.locator('form')).toHaveCount(0); // Google's own form tracking would send which food was touched first
+  expect(JSON.stringify(sent)).not.toMatch(/taco|august|"month"|"food"/i);
+});
+
+test('our own test browsers are not counted on the live page', async ({ page }) => {
+  const { asked, sent } = await live(page, true);
+  expect([asked, sent]).toEqual([[], []]);
 });
