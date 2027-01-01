@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Your 2027 in food</title>
+  <!-- preview -->
+  <meta name="claude:search" content="A New Year card pull from The Freckled Fork. Say what you ate most last year and when you were born, touch a face-down tarot card painted with two tabby cats, then turn over one card for each season of 2027. Comes in a midnight look and a morning look, and makes a picture to keep. Also known as: food tarot, New Year fortune, card reading game.">
+  <!-- /preview -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your 2027 in food">
+  <meta property="og:description" content="Two questions. Then the cats deal you a year.">
+  <meta property="og:image" content="https://fortunes.thefreckledfork.com/2027/img/link.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="2027 in gold behind three tarot cards painted with tabby cats">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="img/logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-look="midnight">
+  <!-- preview -->
+  <div class="preview">
+    <span>A draft. Try both looks:</span>
+    <div class="looks" role="group" aria-label="Look">
+      <button type="button" data-set-look="midnight" aria-pressed="true">Midnight</button>
+      <button type="button" data-set-look="morning" aria-pressed="false">Morning</button>
+    </div>
+  </div>
+  <!-- /preview -->
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <main>
+    <section class="screen" id="landing">
+      <div class="hero" aria-hidden="true">
+        <span class="big">2027</span>
+        <img src="cards/the-magician.webp" alt="" width="640" height="960">
+        <img src="cards/the-pass.webp" alt="" width="640" height="960">
+        <img src="cards/the-sun.webp" alt="" width="640" height="960">
+      </div>
+      <h1>Your year in food</h1>
+      <p class="lead">Two questions. Then the cats deal you a year.</p>
+      <button class="btn" type="button" data-go="ask">Pull my year</button>
+    </section>
+
+    <section class="screen" id="ask" hidden>
+      <form id="ask-form">
+        <fieldset>
+          <legend>What did you eat the most of last year?</legend>
+          <div class="tiles foods" id="foods"></div>
+        </fieldset>
+        <fieldset>
+          <legend>When were you born?</legend>
+          <div class="tiles months" id="months"></div>
+        </fieldset>
+        <button class="btn" type="submit" id="deal" disabled>Deal the cards</button>
+      </form>
+    </section>
+
+    <section class="screen" id="draw" hidden>
+      <h2>Touch the one that wants you</h2>
+      <div class="fan" id="fan"></div>
+    </section>
+
+    <section class="screen" id="result" hidden>
+      <div class="year">
+        <div class="flip" id="year-card"></div>
+        <div class="reading" aria-live="polite">
+          <h2 id="r-tagline"></h2>
+          <p id="r-text"></p>
+        </div>
+      </div>
+
+      <h2 class="turn" id="turn-title">Now turn over the seasons</h2>
+      <ol class="seasons" id="seasons"></ol>
+
+      <div class="extras" id="extras" hidden>
+        <div id="x-learn"><h3>Learn this one</h3><p class="dish"></p><p class="line"></p></div>
+        <div id="x-birthday"><h3>Your birthday dinner</h3><p class="line"></p></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" id="picture">Turn them all over</button>
+        <button class="btn quiet" type="button" id="again">Pull again</button>
+      </div>
+    </section>
+
+    <!-- preview -->
+    <section class="screen" id="words" hidden>
+      <h2>All the words</h2>
+      <!-- For Jess only: take this line out before the page goes to readers. -->
+      <p class="lead">These are drafts, Jess. To change a line, reply to the email with the words you'd rather have.</p>
+      <div id="word-list"></div>
+      <a class="btn quiet" href="#start">Back to the cards</a>
+    </section>
+    <!-- /preview -->
+  </main>
+
+  <footer>
+    <span class="logo" role="img" aria-label="The Freckled Fork"></span>
+    <a href="https://thefreckledfork.com/">thefreckledfork.com</a>
+    <!-- preview -->
+    <a href="#words">Read all the words</a>
+    <!-- /preview -->
+  </footer>
+
+  <dialog id="keep" aria-labelledby="keep-title">
+    <h2 id="keep-title">Press and hold to save it</h2>
+    <img id="keep-img" alt="">
+    <div class="actions">
+      <button class="btn" type="button" id="save" hidden>Save the picture</button>
+      <button class="btn quiet" type="button" id="close">Close</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

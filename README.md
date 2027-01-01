@@ -11,3 +11,14 @@ The painted numeral and title box of every cat card is measured per card into `p
 ## Reading text and card picks
 
 The reading text is `engine/readings.json`: Jess's words, one `tagline` and `text` per cat card, plus her 12 pantry omens. Five cards she did not write (the-hierophant, death, the-tower, the-pet-parade, the-pass) carry `_cowork_draft: true` and ship as written until she replaces them. The card picks are pinned by `tests/fixtures/draws-r1.json`.
+
+## New Year edition (at /2027/)
+
+`new-year/` is "Your 2027 in food": two questions, one year card, a card for each season, in two looks. It reuses the 24 cat cards and the Halloween engine's deck, and it stores and sends nothing. Jess said yes to the words on 2027-01-01. `new-year/live.json` switches it on and off: with `"live": false` the live build leaves it out.
+
+- `node scripts/build-new-year.mjs`, then `node scripts/serve.mjs 4418 _new-year`
+- Tests: `npx playwright test -c playwright.new-year.config.mjs`
+- `node scripts/letter-cards.mjs` re-letters the cards if the art or `boxes.json` changes.
+- `node scripts/build-new-year.mjs <folder> <midnight|morning>` builds the readers' page: one look, without the preview strip and words page that speak to Jess (everything between `<!-- preview -->` marks).
+
+To change a line, edit `new-year/words.json` and merge to `main`. The build stops if the look is missing or the words are marked as drafts. To take it down, set `"live": false` and merge. `new-year/img/link.jpg` is the picture a phone shows when someone texts the link.

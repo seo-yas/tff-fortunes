@@ -1,6 +1,7 @@
 // Assemble the deployable site: page/ -> _site/, plus the engine.
 // The real engine (engine/, from the cloud PR) wins; until it lands, page/engine-stub/ stands in.
 import { cpSync, existsSync, rmSync, mkdirSync, writeFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { buildNewYear, liveLook } from './build-new-year.mjs';
 const out = '_site';
 mkdirSync(out, { recursive: true });
 for (const f of readdirSync(out)) rmSync(`${out}/${f}`, { recursive: true, force: true });
@@ -27,5 +28,9 @@ const core = new Function('ENGINE_FILES', `return ${coreLiteral};`)(engineFiles)
 const missing = [...core, ...engineFiles].filter((u) => !existsSync(`${out}/${u === './' ? 'index.html' : u}`));
 if (missing.length) { console.error(`build failed: precache files missing from ${out}/: ${[...new Set(missing)].join(', ')}`); process.exit(1); }
 if (engineFiles.some((f) => f.split('/').length !== 2)) { console.error('build failed: ENGINE_FILES must be top-level engine/*.json'); process.exit(1); }
+
+// The New Year edition, at /2027/. Off until new-year/live.json turns it on.
+const look = liveLook();
+if (look) { buildNewYear(`${out}/2027`, look); console.log(`added /2027/ in the ${look} look`); }
 
 console.log(`built ${out} with ${real ? 'real' : 'stub'} engine`);

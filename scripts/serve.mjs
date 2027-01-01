@@ -1,9 +1,9 @@
-// Tiny static server for _site (tests and local preview). usage: node scripts/serve.mjs [port]
+// Tiny static server for _site (tests and local preview). usage: node scripts/serve.mjs [port] [folder]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-const ROOT = '_site';
+const ROOT = process.argv[3] || '_site';
 const PORT = +process.argv[2] || 4322;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
